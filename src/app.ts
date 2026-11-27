@@ -3,9 +3,15 @@ import itemRoutes from "./routes/items" ;
 import { logger } from './middleware/logging.middleware';
 import swaggerUi from "swagger-ui-express";
 import { swaggerSpec } from "./config/swagger";
+import cors from 'cors';
 
 
 export const app: Application = express();
+
+// Enable CORS for requests from the Angular frontend running on localhost:4200
+app.use(cors({
+  origin: 'http://localhost:4200'
+}));
 
 // Middleware to parse JSON bodies
 app.use(express.json());
