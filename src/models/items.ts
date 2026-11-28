@@ -15,6 +15,10 @@ export  const itemSchema = z.object({
     status: z.enum(['open', 'resolved']).default('open'),
 });
 
+export const itemRequestSchema = z.object({
+    body: itemSchema
+})
+
 export type ItemInput = z.infer<typeof itemSchema>;
 
 const itemMongooseSchema = new Schema(
