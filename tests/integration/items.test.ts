@@ -1,6 +1,8 @@
 import request from "supertest";
 import { app } from "../../src/app";
 import { Item } from "../../src/models/items";
+import { randomUUID } from 'node:crypto';
+import { UserModel } from '../../src/models/users';
 
 describe("Lost and Found Item API", () => {
 
@@ -149,29 +151,50 @@ describe("Lost and Found Item API", () => {
     });
 
     // DELETE existing item
-    it("should delete an existing item", async () => {
+    describe('Authenticated item deletion', () => {
+    const email = `delete-test-${randomUUID()}@example.com`;
+    const password = 'DeleteTestPassword123!';
+    let token: string;
+
+    beforeAll(async () => {
+        const registration = await request(app)
+            .post('/api/v1/auth/register')
+            .send({ name: 'Delete Test User', email, password });
+        expect(registration.status).toBe(201);
+
+        const login = await request(app)
+            .post('/api/v1/auth/login')
+            .send({ email, password });
+        expect(login.status).toBe(200);
+        token = login.body.token;
+    });
+
+    afterAll(async () => {
+        await UserModel.deleteOne({ email });
+    });
+
+    it('should delete an existing item', async () => {
         const item = await createTestItem();
 
         const response = await request(app)
-            .delete(`${baseUrl}/${item._id}`);
+            .delete(`${baseUrl}/${item._id}`)
+            .set('Authorization', `Bearer ${token}`);
 
         expect(response.status).toBe(200);
-        expect(response.body.message)
-            .toBe("Item deleted successfully");
+        expect(response.body.message).toBe('Item deleted successfully');
 
         const deletedItem = await Item.findById(item._id);
-
         expect(deletedItem).toBeNull();
     });
 
-    // DELETE nonexistent item
-    it("should return 404 when deleting a missing item", async () => {
+    it('should return 404 when deleting a missing item', async () => {
         const response = await request(app)
-            .delete(`${baseUrl}/507f1f77bcf86cd799439011`);
+            .delete(`${baseUrl}/507f1f77bcf86cd799439011`)
+            .set('Authorization', `Bearer ${token}`);
 
         expect(response.status).toBe(404);
     });
-
+});
     // Invalid MongoDB ID
     it("should return 400 for an invalid item ID", async () => {
         const response = await request(app)

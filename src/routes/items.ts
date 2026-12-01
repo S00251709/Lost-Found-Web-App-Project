@@ -2,6 +2,7 @@ import {Router} from 'express';
 import { ItemController } from '../controllers/items';
 import { validate} from '../middleware/validate.middleware';
 import { itemRequestSchema } from '../models/items';
+import { authenticateJWT } from '../middleware/auth.middleware';
 
 const router = Router();
 const itemController = new ItemController();
@@ -127,7 +128,7 @@ router.post('/', validate(itemRequestSchema), (req, res) =>
 router.put('/:id', validate(itemRequestSchema), (req, res) => 
     itemController.updateItem(req, res));
 // Delete an item
-router.delete('/:id', (req, res) => 
+router.delete('/:id' , authenticateJWT, (req, res) => 
     itemController.deleteItem(req, res));
 
 export default router;
