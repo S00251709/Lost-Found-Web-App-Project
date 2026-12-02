@@ -4,7 +4,8 @@ import { logger } from './middleware/logging.middleware';
 import swaggerUi from "swagger-ui-express";
 import { swaggerSpec } from "./config/swagger";
 import cors from 'cors';
-
+import { errorHandler } from './middleware/error.middleware';
+import authRoutes from './routes/auth';
 
 export const app: Application = express();
 
@@ -31,7 +32,6 @@ app.get("/ping", async (_req : Request, res: Response) => {
 
 // Use the item routes for handling item-related requests
 app.use('/api/v1/items', itemRoutes);
+app.use('/api/v1/auth', authRoutes);
 
-
-
-
+app.use(errorHandler);

@@ -1,0 +1,43 @@
+@endpoint = http://localhost:3000/api/v1/auth
+
+### Register a demo user
+POST {{endpoint}}/register
+Content-Type: application/json
+
+{
+  "name": "Jack McFadden",
+  "email": "jackmcfdso@example.com",
+  "password": "JacksPassword123!"
+}
+
+### Reject a password shorter than six characters
+POST {{endpoint}}/register
+Content-Type: application/json
+
+{
+  "name": "Invalid Demo",
+  "email": "invalid.demo@example.com",
+  "password": "abc"
+}
+
+
+### Log in
+# @name login
+POST {{endpoint}}/login
+Content-Type: application/json
+
+{
+  "email": "registration.demo@example.com",
+  "password": "DemoPassword123!"
+}
+
+### Get the logged-in user
+GET {{endpoint}}/me
+Authorization: Bearer {{login.response.body.token}}
+
+### Delete a disposable test item
+@accessToken = {{login.response.body.token}}
+@deleteId = 6b0f398461fd9d0761fff7b5
+
+DELETE http://localhost:3000/api/v1/items/{{deleteId}}
+Authorization: Bearer {{accessToken}}
